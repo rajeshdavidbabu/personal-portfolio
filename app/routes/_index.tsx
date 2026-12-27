@@ -2,6 +2,7 @@ import type { MetaFunction } from "@remix-run/node";
 import { Link } from "@remix-run/react";
 import { roles, socials } from "~/data/profile";
 import Timeline from "~/components/Timeline";
+import Flock from "~/components/Flock";
 
 export const meta: MetaFunction = () => ({
   title: "Rajesh David Babu: co-founder & CTO of Billbrain",
@@ -10,7 +11,11 @@ export const meta: MetaFunction = () => ({
 export default function Index() {
   return (
     <div className="space-y-24 md:space-y-28">
-      <section className="hero grid items-center gap-10 pt-6 md:grid-cols-[1fr_240px] md:pt-14">
+      <section className="hero relative">
+        <div className="absolute inset-x-[-1.5rem] -top-6 bottom-[-3rem] -z-0 overflow-hidden md:-top-14 lg:inset-x-[-6rem]">
+          <Flock />
+        </div>
+        <div className="relative grid items-center gap-10 pt-6 md:grid-cols-[1fr_240px] md:pt-14">
         <div>
           <h1 className="serif text-[2.6rem] font-bold leading-[1.15] tracking-tight md:text-[3.5rem]">
             Hi, I'm Raj.
@@ -44,6 +49,7 @@ export default function Index() {
           height={240}
           className="h-40 w-40 rounded-full object-cover ring-1 ring-line dark:ring-d-line max-w-md:order-first md:h-60 md:w-60"
         />
+        </div>
       </section>
 
       <section>
