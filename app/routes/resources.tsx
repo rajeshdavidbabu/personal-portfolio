@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
-import type { MetaFunction } from "@remix-run/node";
 import { ChevronDown } from "lucide-react";
 import { auditPrompt, openSource } from "~/data/profile";
 import { Brick } from "~/components/BrickPile";
 import CopyButton from "~/components/CopyButton";
+import { pageMeta } from "~/utils/meta";
 
-export const meta: MetaFunction = () => ({
-  title: "Free resources, Rajesh David Babu",
-  description: "My Claude Code setup, the CI audit prompt we use, and open source projects. Free to copy.",
-});
+export const meta = () =>
+  pageMeta(
+    "Free resources, Rajesh David Babu",
+    "My Claude Code setup, the CI audit prompt we use, and open source projects. Free to copy.",
+    "/resources"
+  );
 
 const setupSteps = [
   ["A rules file", "CLAUDE.md at the root of your repo, read at the start of every session."],
@@ -32,8 +34,8 @@ const Item = ({ id, brick, title, note, action, more, children }: ItemProps) => 
       <div className="col-start-2 mt-3 sm:col-start-3 sm:mt-0 sm:pl-3 sm:text-right">{action}</div>
     </div>
     {children && (
-      <details className="disclosure mt-3 pl-[60px] max-w-sm:pl-0">
-        <summary className={`inline-flex max-w-sm:ml-[60px] cursor-pointer items-center gap-1.5 py-1 text-sm transition-colors hover:text-text-primary dark:hover:text-d-text-primary ${quiet}`}>
+      <details className="disclosure mt-3 pl-[60px] max-sm:pl-0">
+        <summary className={`inline-flex max-sm:ml-[60px] cursor-pointer items-center gap-1.5 py-1 text-sm transition-colors hover:text-text-primary dark:hover:text-d-text-primary ${quiet}`}>
           {more}
           <ChevronDown size={15} aria-hidden />
         </summary>

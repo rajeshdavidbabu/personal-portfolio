@@ -1,6 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background-body);
+  --color-mist: var(--mist);
+  --color-line: var(--line);
+  --color-text-primary: var(--text-main);
+  --color-text-secondary: var(--text-secondary);
+  --color-primary: var(--primary-color);
+  --color-secondary: var(--secondary-color);
+  --color-d-background: var(--dark-background-body);
+  --color-d-mist: var(--dark-mist);
+  --color-d-line: var(--dark-line);
+  --color-d-text-primary: var(--dark-text-main);
+  --color-d-text-secondary: var(--dark-text-secondary);
+  --color-d-primary: var(--dark-primary);
+}
 
 * {
   -webkit-tap-highlight-color: transparent;

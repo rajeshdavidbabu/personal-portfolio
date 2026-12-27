@@ -1,12 +1,15 @@
-import type { MetaFunction } from "@remix-run/node";
 import { cities, email, roles } from "~/data/profile";
 import BrickPile from "~/components/BrickPile";
 import SocialLinks from "~/components/SocialLinks";
 import Timeline from "~/components/Timeline";
+import { pageMeta } from "~/utils/meta";
 
-export const meta: MetaFunction = () => ({
-  title: "Rajesh David Babu, software engineer",
-});
+export const meta = () =>
+  pageMeta(
+    "Rajesh David Babu, software engineer",
+    "Co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents. Open to consulting.",
+    "/"
+  );
 
 export default function Index() {
   return (
