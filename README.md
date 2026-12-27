@@ -1,33 +1,20 @@
-# Remix MDX Blog 🚀
+# rajeshdavidbabu.com
 
-My personal portfolio and blog built with the power of MDX and tailwindcss.
+My personal site: who I am, where I've worked, and [free resources](https://www.rajeshdavidbabu.com/resources) for engineers.
 
-<img width="1268" alt="Screenshot 2023-12-27 at 11 56 48" src="https://github.com/rajeshdavidbabu/personal-portfolio/assets/15684795/c98d26e8-ba9a-4de2-bd51-583815447128">
+Built with React Router 7, Vite and Tailwind CSS 4. Hosted on Vercel; every push to `master` goes live.
 
+- **Koi pond** (`app/components/KoiPond.tsx`, `water.ts`): a flocking simulation and a small wave simulation on one canvas, no libraries.
+- **Brick pile** (`app/components/BrickPile.tsx`): real physics with [matter-js](https://github.com/liabru/matter-js).
+- **Text and links** live in `app/data/profile.ts`.
 
-## 👩‍🚀 Description
+## Run it
 
-Built with the Remix 1.14.0 and consists of:
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run typecheck
+npm run build
+```
 
-- ✅ React 18
-- ✅ Dark Mode with persistent theme-switching
-- ✅ Remix route convention v2
-- ✅ MDX files as their own routes (for code-splitting)
-- ✅ Tailwindcss via Remix config
-- ✅ Fully-responsive
-- ✅ With Stagger animations from Framer-motion
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command         | Action                                      |
-| :-------------- | :------------------------------------------ |
-| `npm install`   | Installs dependencies                       |
-| `npm run dev`   | Starts local dev server at `localhost:3000` |
-| `npm run build` | Build your production site to `./build/`    |
-
-## Contributing
-
-Pull requests are welcome. For major changes, please open an issue first
-to discuss what you would like to change.
+Set `SESSION_SECRET` in production. It signs the cookie that remembers light or dark.

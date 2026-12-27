@@ -1,4 +1,4 @@
-import { NavLink } from "@remix-run/react";
+import { NavLink } from "react-router";
 import ThemeToggle from "./ThemeToggle";
 
 const tab = ({ isActive }: { isActive: boolean }) => (isActive ? "selected navlink" : "navlink");

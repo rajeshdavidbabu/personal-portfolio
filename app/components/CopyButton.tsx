@@ -17,7 +17,7 @@ export const CopyButton = ({ text, label }: { text: string; label: string }) => 
   };
 
   return (
-    <button type="button" onClick={copy} className="text-link whitespace-nowrap" aria-live="polite">
+    <button type="button" onClick={copy} className="text-link cursor-pointer whitespace-nowrap" aria-live="polite">
       {state === "done" ? "Copied" : state === "failed" ? "Open it and select the text" : label}
     </button>
   );
