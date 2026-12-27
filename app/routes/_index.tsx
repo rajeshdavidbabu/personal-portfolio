@@ -1,6 +1,7 @@
 import type { MetaFunction } from "@remix-run/node";
 import { cities, email, roles } from "~/data/profile";
 import BrickPile from "~/components/BrickPile";
+import SocialLinks from "~/components/SocialLinks";
 import Timeline from "~/components/Timeline";
 
 export const meta: MetaFunction = () => ({
@@ -19,7 +20,11 @@ export default function Index() {
         , where two of us build the product with a team of AI agents.
       </p>
 
-      <div className="mt-8">
+      <div className="mt-6">
+        <SocialLinks />
+      </div>
+
+      <div className="mt-6">
         <BrickPile />
       </div>
 
