@@ -76,7 +76,7 @@ export const roles: Role[] = [
     years: "2013 – 2017",
     title: "Software Engineering Senior Analyst",
     company: "Accenture",
-    place: "Bengaluru, then London",
+    place: "Bengaluru / London",
     note: "Airline, pharma and retail clients, ending on the UK's largest retailer.",
     steps: ["Software Engineering Associate, 2013"],
   },
@@ -84,7 +84,7 @@ export const roles: Role[] = [
     years: "2012",
     title: "First jobs",
     company: "IBM and freelance",
-    place: "Bengaluru and Coimbatore",
+    place: "Bengaluru",
     note: ".NET apps for banks, then web apps for restaurants in my home city.",
   },
 ];
