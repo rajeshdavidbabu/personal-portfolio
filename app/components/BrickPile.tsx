@@ -79,7 +79,7 @@ export const BrickPile = () => {
       const k = b / 52;
       M.Body.setVelocity(body, {
         x: ((row % 2 ? 1 : -1) * row * 0.3 + spread(9) - x * 0.8) * k,
-        y: -Math.random() * 1.1 * row * k,
+        y: -Math.random() * 0.6 * row * k,
       });
       M.Body.setAngularVelocity(body, spread(0.5));
       return body;
