@@ -1,12 +1,11 @@
 import { createCookieSessionStorage } from "@remix-run/node";
 
 import { getRequiredServerEnvVar } from "./misc";
-import type { Theme } from "./theme-provider";
-import { isTheme } from "./theme-provider";
+import { isTheme, Theme } from "./theme-provider";
 
 const themeStorage = createCookieSessionStorage({
   cookie: {
-    name: "my_remix_theme",
+    name: "site_theme",
     secure: true,
     secrets: [getRequiredServerEnvVar("SESSION_SECRET")],
     sameSite: "lax",
@@ -22,7 +21,7 @@ async function getThemeSession(request: Request) {
   return {
     getTheme: () => {
       const themeValue = session.get("theme");
-      return isTheme(themeValue) ? themeValue : null;
+      return isTheme(themeValue) ? themeValue : Theme.LIGHT;
     },
     setTheme: (theme: Theme) => session.set("theme", theme),
     commit: () => themeStorage.commitSession(session),

@@ -1,8 +1,7 @@
 import type { MetaFunction } from "@remix-run/node";
-import { openSource, roles, socials } from "~/data/profile";
+import { cities, email, roles } from "~/data/profile";
 import BrickPile from "~/components/BrickPile";
-import ThemeToggle from "~/components/ThemeToggle";
-import { Row, Section } from "~/components/Rows";
+import Timeline from "~/components/Timeline";
 
 export const meta: MetaFunction = () => ({
   title: "Rajesh David Babu, software engineer",
@@ -11,68 +10,48 @@ export const meta: MetaFunction = () => ({
 export default function Index() {
   return (
     <>
-      <header className="flex items-start justify-between gap-6">
-        <div>
-          <h1 className="serif text-xl font-bold tracking-tight">Rajesh David Babu</h1>
-          <p className="mt-1 text-text-secondary dark:text-d-text-secondary">
-            Software engineer, co-founder and CTO of Billbrain
-          </p>
-        </div>
-        <ThemeToggle />
-      </header>
+      <h1 className="serif text-[1.75rem] font-bold leading-tight tracking-tight">Hi, I'm Raj.</h1>
+      <p className="mt-3 text-[17px] leading-relaxed">
+        I've been a software engineer for 14 years, mostly in London, Berlin and Prague. Today I'm co-founder and CTO of{" "}
+        <a href="https://billbrain.se/en/" target="_blank" rel="noopener noreferrer" className="text-link">
+          Billbrain
+        </a>
+        , where two of us build the product with a team of AI agents.
+      </p>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <BrickPile />
       </div>
 
-      <Section title="Today">
-        <p>
-          I build{" "}
-          <a href="https://billbrain.se/en/" target="_blank" rel="noopener noreferrer" className="text-link">
-            Billbrain
-          </a>{" "}
-          with my co-founder and a team of AI agents. It checks every invoice line against your contracts and price
-          lists before anyone approves it.
+      <dl className="mt-12 space-y-6">
+        {cities.map((c) => (
+          <div key={c.name} className="grid gap-x-5 gap-y-1 sm:grid-cols-[104px_1fr]">
+            <dt className="serif text-[17px] font-bold leading-relaxed">{c.name}</dt>
+            <dd className="leading-relaxed">{c.story}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="mt-16">
+        <h2 className="serif text-xl font-bold tracking-tight">Bring AI into your engineering team</h2>
+        <p className="mt-4 leading-relaxed">
+          I'm open to consulting. I help software companies start using AI agents in their daily work: setting them up on
+          your codebase, giving them your rules, and keeping a review on everything they ship. Tell me what your team
+          builds and where you're stuck.
         </p>
-        <p className="mt-4 text-text-secondary dark:text-d-text-secondary">
-          Claude Code picks up our issues, writes the code and opens the pull requests. In December it merged 470 of
-          them. I post short videos about how that works, without the hype.
+        <p className="mt-5">
+          <a href={`mailto:${email}`} className="text-link text-[17px]">
+            {email}
+          </a>
         </p>
-      </Section>
+      </section>
 
-      <Section title="Free resources">
-        <ul className="space-y-5">
-          <Row
-            title="My Claude Code setup"
-            note="A rules file, skills, hooks that can say no, and a review on every pull request."
-            to="/resources"
-          />
-          <Row
-            title="Find wasted CI minutes"
-            note="The prompt I use to audit GitHub Actions. Paste it into Claude Code or Codex."
-            to="/resources#ci-prompt"
-          />
-          {openSource.map((p) => (
-            <Row key={p.name} title={p.name} note={p.note} to={p.href} />
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Work">
-        <ul className="space-y-5">
-          {roles.map((r) => (
-            <Row key={r.company} title={r.company} note={`${r.title}, ${r.place}`} aside={r.years} to={r.href} />
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Elsewhere">
-        <ul className="flex flex-wrap gap-x-6 gap-y-3">
-          {socials.map((s) => (
-            <Row key={s.label} title={s.label} to={s.href} />
-          ))}
-        </ul>
-      </Section>
+      <section className="mt-20">
+        <h2 className="serif text-xl font-bold tracking-tight">14 years, newest first</h2>
+        <div className="mt-8">
+          <Timeline roles={roles} />
+        </div>
+      </section>
     </>
   );
 }

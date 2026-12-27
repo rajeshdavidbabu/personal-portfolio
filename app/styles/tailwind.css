@@ -12,14 +12,14 @@
   --mist: #f3f5f8;
   --line: #e3e7ee;
   --text-main: #14213d;
-  --text-secondary: #5b6472;
+  --text-secondary: #4f5867;
   --primary-color: #2f6feb;
   --secondary-color: #1f9d55;
   --dark-background-body: #0e1628;
   --dark-mist: #162038;
   --dark-line: #26314d;
   --dark-text-main: #e8ecf4;
-  --dark-text-secondary: #9aa6bd;
+  --dark-text-secondary: #a9b4c9;
   --dark-primary: #6c9bff;
 }
 
@@ -78,19 +78,45 @@
   }
 }
 
-/* One orchestrated moment: the timeline draws itself once on load. */
-@keyframes draw-line {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+/* Koi swim under everything; they are fainter below the text column so it stays easy to read. */
+.pond {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.27;
+  animation: pond-in 1.6s ease-out both;
 }
-.timeline-line {
-  animation: draw-line 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+@media (min-width: 900px) {
+  .pond {
+    opacity: 0.92;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 480px), rgb(0 0 0 / 0.24) calc(50% - 350px), rgb(0 0 0 / 0.24) calc(50% + 350px), #000 calc(50% + 480px));
+    mask-image: linear-gradient(90deg, #000 calc(50% - 480px), rgb(0 0 0 / 0.24) calc(50% - 350px), rgb(0 0 0 / 0.24) calc(50% + 350px), #000 calc(50% + 480px));
+  }
+}
+@keyframes pond-in {
+  from { opacity: 0; }
+}
+
+.disclosure summary {
+  list-style: none;
+}
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure summary svg {
+  transition: transform 160ms ease-out;
+}
+.disclosure[open] summary svg {
+  transform: rotate(180deg);
 }
 
 /* Toy bricks */
 .brick-stage {
-  --b: 52px;
-  height: calc(var(--b) * 5 + 40px);
+  --b: 40px;
+  height: calc(var(--b) * 4 + 34px);
   border-bottom: 1px solid var(--line);
 }
 .dark .brick-stage {
@@ -98,7 +124,7 @@
 }
 @media (max-width: 639px) {
   .brick-stage {
-    --b: 44px;
+    --b: 38px;
   }
 }
 .brick {
@@ -108,6 +134,15 @@
   width: var(--b);
   height: var(--b);
   will-change: transform;
+}
+a.brick {
+  cursor: pointer;
+}
+.brick-single {
+  --b: 38px;
+  position: relative;
+  display: block;
+  left: auto;
 }
 .brick::before,
 .brick::after {
@@ -135,4 +170,10 @@
   border-radius: 12%;
   background: var(--body);
   box-shadow: inset 0 -3px 0 var(--stud), inset 0 0 0 1px rgba(20, 33, 61, 0.08);
+}
+.dark .brick-face {
+  box-shadow: inset 0 -3px 0 var(--stud), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+a.brick:hover .brick-face {
+  filter: brightness(1.12);
 }

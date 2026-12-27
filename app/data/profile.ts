@@ -3,7 +3,27 @@ export const socials = [
   { label: "YouTube", href: "https://www.youtube.com/@rajtriesai" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/rajesh-babu-56270046/" },
   { label: "X", href: "https://x.com/rajeshdavidbabu" },
+  { label: "TikTok", href: "https://www.tiktok.com/@rajtriesai" },
   { label: "GitHub", href: "https://github.com/rajeshdavidbabu" },
+];
+
+export const email = "rajeshdavid.b@gmail.com";
+
+export const cities = [
+  {
+    name: "London",
+    story: "I came over with Accenture and worked for the UK's largest retailer, after airline and pharma clients.",
+  },
+  {
+    name: "Berlin",
+    story:
+      "About eight years. I went from full stack engineer to staff engineer at Axel Springer, then Head of Frontend at Oviva, where the team grew from 3 to 10, and Head of Engineering at traide AI.",
+  },
+  {
+    name: "Prague",
+    story:
+      "Home now. I was a technical lead at Oak's Lab, taking client products from a blank repo to production, and then co-founded Billbrain. Claude Code agents write most of our code while we decide what ships.",
+  },
 ];
 
 export type Role = {

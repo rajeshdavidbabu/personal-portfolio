@@ -12,16 +12,15 @@ import {
   ScrollRestoration,
   useLoaderData,
 } from "@remix-run/react";
-import clsx from "clsx";
 import { Analytics } from "@vercel/analytics/react";
 
 import type { Theme } from "~/utils/theme-provider";
-import {
-  NonFlashOfWrongThemeEls,
-  ThemeProvider,
-  useTheme,
-} from "~/utils/theme-provider";
+import { ThemeProvider, useTheme } from "~/utils/theme-provider";
 import { getThemeSession } from "./utils/theme.server";
+
+import Footer from "~/components/Footer";
+import Header from "~/components/Header";
+import KoiPond from "~/components/KoiPond";
 
 import stylesheet from "~/styles/tailwind.css";
 
@@ -52,7 +51,7 @@ export const meta: MetaFunction = () => ({
 });
 
 export type LoaderData = {
-  theme: Theme | null;
+  theme: Theme;
 };
 
 export const loader: LoaderFunction = async ({ request }) => {
@@ -66,22 +65,23 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 function App() {
-  const data = useLoaderData<LoaderData>();
-
   const [theme] = useTheme();
 
   return (
-    <html lang="en" className={clsx(theme)}>
+    <html lang="en" className={theme}>
       <head>
         <Meta />
         <Links />
-        <NonFlashOfWrongThemeEls ssrTheme={Boolean(data.theme)} />
+        <meta name="color-scheme" content={theme} />
       </head>
       <body className="bg-background text-text-primary dark:bg-d-background dark:text-d-text-primary">
         <Analytics />
-        <main className="mx-auto w-full max-w-[640px] px-6 pb-28 pt-14 text-[15px] leading-[1.65] md:pt-24">
+        <KoiPond />
+        <Header />
+        <main className="relative z-10 mx-auto w-full max-w-[728px] px-6 pb-24 pt-12 text-[15px] leading-[1.65] md:pt-16">
           <Outlet />
         </main>
+        <Footer />
         <ScrollRestoration />
         <Scripts />
         <LiveReload />
@@ -94,7 +94,7 @@ export default function AppWithProviders() {
   const data = useLoaderData<LoaderData>();
 
   return (
-    <ThemeProvider specifiedTheme={data.theme}>
+    <ThemeProvider initialTheme={data.theme}>
       <App />
     </ThemeProvider>
   );

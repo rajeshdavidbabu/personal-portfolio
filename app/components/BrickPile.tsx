@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef } from "react";
 import type Matter from "matter-js";
+import { socials } from "~/data/profile";
 
-// A toy-brick tower of the tools I use. It is server-rendered standing up, then tips over
-// once the page opens. Click it to rebuild it and knock it down again.
-type Kind = { name: string; body: string; stud: string; src?: string; scale: number };
+// A toy-brick tower: one brick per tool I use, one per place to find me. It is server-rendered
+// standing up, then tips over once the page opens. Social bricks are links; a click anywhere
+// else rebuilds the tower and knocks it down again.
+type Kind = { name: string; body: string; stud: string; src?: string; scale: number; href?: string };
+
+const social = (label: string) => socials.find((s) => s.label === label)?.href;
 
 const kinds: Record<string, Kind> = {
   claude: { name: "Claude Code", body: "#fbe3d8", stud: "#f0c6b4", src: "/bricks/claude-code.svg", scale: 0.68 },
@@ -14,20 +18,47 @@ const kinds: Record<string, Kind> = {
   ts: { name: "TypeScript", body: "#007acc", stud: "#0062a5", src: "/bricks/typescript.svg", scale: 0.74 },
   js: { name: "JavaScript", body: "#f0db4f", stud: "#d3bd2c", src: "/bricks/javascript.svg", scale: 0.74 },
   py: { name: "Python", body: "#ffedb0", stud: "#f2d77a", src: "/bricks/python.svg", scale: 0.64 },
+  instagram: { name: "Instagram", body: "linear-gradient(45deg, #feda75, #fa7e1e 28%, #d62976 58%, #962fbf 82%, #4f5bd5)", stud: "#b3266f", src: "/bricks/instagram.svg", scale: 0.58, href: social("Instagram") },
+  youtube: { name: "YouTube", body: "#ff0033", stud: "#cc0029", src: "/bricks/youtube.svg", scale: 0.64, href: social("YouTube") },
+  linkedin: { name: "LinkedIn", body: "#0a66c2", stud: "#084f97", src: "/bricks/linkedin.svg", scale: 0.52, href: social("LinkedIn") },
+  x: { name: "X", body: "#0f1419", stud: "#000000", src: "/bricks/x.svg", scale: 0.5, href: social("X") },
+  tiktok: { name: "TikTok", body: "#fe2c55", stud: "#25c9c3", src: "/bricks/tiktok.svg", scale: 0.56, href: social("TikTok") },
+  github: { name: "GitHub", body: "#6e40c9", stud: "#5630a3", src: "/bricks/github.svg", scale: 0.62, href: social("GitHub") },
 };
 
 // Bottom row first. The rows are staggered like a real brick wall, so the tower breaks up
 // into a mound; straight columns would peel apart and leave one standing.
 const rows = [
-  ["ts", "claude", "py", "vscode", "terminal"],
-  ["codex", "js", "cursor", "claude"],
-  ["terminal", "vscode", "ts", "codex"],
-  ["py", "claude", "js"],
-  ["cursor", "ts"],
+  ["ts", "youtube", "py", "github", "vscode"],
+  ["linkedin", "claude", "tiktok", "terminal"],
+  ["js", "x", "codex"],
+  ["instagram", "cursor"],
 ];
 
 // x: brick widths from the middle of the stage. row: 0 is on the floor.
 const tower = rows.flatMap((ids, row) => ids.map((id, c) => ({ id, row, x: c - (ids.length - 1) / 2 })));
+
+const colours = (k: Kind) => ({ "--body": k.body, "--stud": k.stud } as React.CSSProperties);
+
+const Face = ({ k }: { k: Kind }) => (
+  <span className="brick-face">
+    {k.src ? (
+      <img src={k.src} alt="" draggable={false} style={{ width: `${k.scale * 100}%`, height: `${k.scale * 100}%` }} />
+    ) : (
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "60%", height: "60%" }}>
+        <path d="m5 7 5 5-5 5" />
+        <path d="M13 17h6" stroke="#e5e7eb" />
+      </svg>
+    )}
+  </span>
+);
+
+// A single brick, for use outside the pile.
+export const Brick = ({ id, className = "" }: { id: string; className?: string }) => (
+  <span aria-hidden className={`brick brick-single ${className}`} style={colours(kinds[id])}>
+    <Face k={kinds[id]} />
+  </span>
+);
 
 const STEP = 1000 / 60;
 const spread = (n: number) => (Math.random() - 0.5) * n;
@@ -38,8 +69,8 @@ const standing = (i: number) => {
 };
 
 export const BrickPile = () => {
-  const stage = useRef<HTMLButtonElement>(null);
-  const els = useRef<(HTMLSpanElement | null)[]>([]);
+  const stage = useRef<HTMLDivElement>(null);
+  const els = useRef<(HTMLElement | null)[]>([]);
   const stop = useRef<() => void>(() => {});
   const lib = useRef<typeof Matter | null>(null);
 
@@ -164,43 +195,34 @@ export const BrickPile = () => {
   useEffect(() => () => window.clearTimeout(replay.current), []);
 
   return (
-    <button
-      ref={stage}
-      type="button"
-      onClick={rebuild}
-      aria-label={`A pile of toy bricks with the tools I use: ${Object.values(kinds).map((k) => k.name).join(", ")}. Click to rebuild the tower and knock it down.`}
-      className="brick-stage relative block w-full cursor-pointer"
-    >
+    <div ref={stage} className="brick-stage relative w-full">
+      <button
+        type="button"
+        onClick={rebuild}
+        aria-label="Rebuild the brick tower and knock it down again"
+        className="absolute inset-0 h-full w-full cursor-pointer"
+      />
       {tower.map(({ id }, i) => {
         const k = kinds[id];
-        return (
-          <span
-            key={i}
-            ref={(el) => (els.current[i] = el)}
-            title={k.name}
-            className="brick"
-            style={
-              {
-                "--body": k.body,
-                "--stud": k.stud,
-                transform: standing(i),
-              } as React.CSSProperties
-            }
-          >
-            <span className="brick-face">
-              {k.src ? (
-                <img src={k.src} alt="" draggable={false} style={{ width: `${k.scale * 100}%`, height: `${k.scale * 100}%` }} />
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ width: "60%", height: "60%" }}>
-                  <path d="m5 7 5 5-5 5" />
-                  <path d="M13 17h6" stroke="#e5e7eb" />
-                </svg>
-              )}
-            </span>
+        const props = {
+          ref: (el: HTMLElement | null) => {
+            els.current[i] = el;
+          },
+          title: k.name,
+          className: "brick",
+          style: { ...colours(k), transform: standing(i) },
+        };
+        return k.href ? (
+          <a key={id} {...props} href={k.href} target="_blank" rel="noopener noreferrer" aria-label={k.name} draggable={false}>
+            <Face k={k} />
+          </a>
+        ) : (
+          <span key={id} {...props} onClick={rebuild} aria-hidden>
+            <Face k={k} />
           </span>
         );
       })}
-    </button>
+    </div>
   );
 };
 
