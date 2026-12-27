@@ -1,10 +1,9 @@
 export const socials = [
-  { label: "Instagram", href: "https://www.instagram.com/rajtriesai/" },
-  { label: "YouTube", href: "https://www.youtube.com/@rajtriesai" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/rajesh-babu-56270046/" },
-  { label: "X", href: "https://x.com/rajeshdavidbabu" },
-  { label: "TikTok", href: "https://www.tiktok.com/@rajtriesai" },
   { label: "GitHub", href: "https://github.com/rajeshdavidbabu" },
+  { label: "YouTube", href: "https://www.youtube.com/@rajtriesai" },
+  { label: "Instagram", href: "https://www.instagram.com/rajtriesai/" },
+  { label: "X", href: "https://x.com/rajeshdavidbabu" },
 ];
 
 export const email = "rajeshdavid.b@gmail.com";

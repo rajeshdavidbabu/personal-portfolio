@@ -22,7 +22,6 @@ const kinds: Record<string, Kind> = {
   youtube: { name: "YouTube", body: "#ff0033", stud: "#cc0029", src: "/bricks/youtube.svg", scale: 0.64, href: social("YouTube") },
   linkedin: { name: "LinkedIn", body: "#0a66c2", stud: "#084f97", src: "/bricks/linkedin.svg", scale: 0.52, href: social("LinkedIn") },
   x: { name: "X", body: "#0f1419", stud: "#000000", src: "/bricks/x.svg", scale: 0.5, href: social("X") },
-  tiktok: { name: "TikTok", body: "#fe2c55", stud: "#25c9c3", src: "/bricks/tiktok.svg", scale: 0.56, href: social("TikTok") },
   github: { name: "GitHub", body: "#6e40c9", stud: "#5630a3", src: "/bricks/github.svg", scale: 0.62, href: social("GitHub") },
 };
 
@@ -30,9 +29,9 @@ const kinds: Record<string, Kind> = {
 // into a mound; straight columns would peel apart and leave one standing.
 const rows = [
   ["ts", "youtube", "py", "github", "vscode"],
-  ["linkedin", "claude", "tiktok", "terminal"],
+  ["linkedin", "claude", "instagram", "terminal"],
   ["js", "x", "codex"],
-  ["instagram", "cursor"],
+  ["cursor"],
 ];
 
 // x: brick widths from the middle of the stage. row: 0 is on the floor.

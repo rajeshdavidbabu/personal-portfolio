@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createWater, type Water } from "./water";
 
 // Koi swimming under the whole page. They travel in groups of 3 to 7 using the boids rules
 // (keep apart, line up, stay together). A group wanders between random points, leaves, and a
@@ -97,7 +98,7 @@ const smooth = (c: CanvasRenderingContext2D, pts: Point[]) => {
   c.closePath();
 };
 
-const drawKoi = (c: CanvasRenderingContext2D, k: Koi, isDark: boolean) => {
+const drawKoi = (c: CanvasRenderingContext2D, k: Koi, isDark: boolean, bend: Water["bend"]) => {
   const L = k.length;
   const { coat } = k;
   const paint = isDark ? dark : light;
@@ -114,7 +115,7 @@ const drawKoi = (c: CanvasRenderingContext2D, k: Koi, isDark: boolean) => {
     const u = i / (JOINTS - 1);
     const off = Math.sin(k.phase - u * 4.2) * L * 0.05 * u ** 1.6;
     const a = dir(i) + Math.PI / 2;
-    return { x: p.x + Math.cos(a) * off, y: p.y + Math.sin(a) * off };
+    return bend({ x: p.x + Math.cos(a) * off, y: p.y + Math.sin(a) * off });
   });
   const heading = mid.map((_, i) => {
     const a = mid[Math.max(0, i - 1)];
@@ -128,10 +129,10 @@ const drawKoi = (c: CanvasRenderingContext2D, k: Koi, isDark: boolean) => {
     const m = f - i;
     const w = (PROFILE[i] * (1 - m) + PROFILE[i + 1] * m) * L * side;
     const a = heading[i] + Math.PI / 2;
-    return {
+    return bend({
       x: mid[i].x * (1 - m) + mid[i + 1].x * m + Math.cos(a) * w,
       y: mid[i].y * (1 - m) + mid[i + 1].y * m + Math.sin(a) * w,
-    };
+    });
   };
   const outline = [
     ...mid.map((_, i) => at(i / (JOINTS - 1), 1)),
@@ -276,7 +277,7 @@ export const KoiPond = () => {
     let raf = 0;
     let last = 0;
     let nextRipple = 4000;
-    let ripples: (Point & { age: number })[] = [];
+    const water = createWater();
     const pointer: Point = { x: -9999, y: -9999 };
 
     const measure = () => {
@@ -286,6 +287,7 @@ export const KoiPond = () => {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      water.resize(w, h);
     };
     measure();
 
@@ -407,31 +409,21 @@ export const KoiPond = () => {
       // Now and then a fish breaks the surface.
       nextRipple -= ms;
       if (nextRipple <= 0) {
-        nextRipple = rand(5000, 11000);
+        nextRipple = rand(7000, 15000);
         const seen = schools.flatMap((s) => (s.wait > 0 ? [] : s.fish)).filter((k) => k.x > 0 && k.x < w && k.y > 0 && k.y < h);
         if (seen.length) {
           const k = pick(seen);
-          ripples.push({ x: k.x, y: k.y, age: 0 });
+          water.touch(k.x, k.y, rand(0.45, 0.7) * (k.length / 92));
         }
       }
-      ripples.forEach((r) => (r.age += ms));
-      ripples = ripples.filter((r) => r.age < 3600);
+      water.step(ms);
     };
 
     const draw = () => {
       const isDark = document.documentElement.classList.contains("dark");
       c.clearRect(0, 0, w, h);
-      for (const s of schools) if (s.wait <= 0) for (const k of s.fish) drawKoi(c, k, isDark);
-      for (const r of ripples)
-        for (let i = 0; i < 3; i++) {
-          const u = (r.age - i * 420) / 2700;
-          if (u <= 0 || u >= 1) continue;
-          c.beginPath();
-          c.arc(r.x, r.y, 6 + (1 - (1 - u) ** 2) * 74, 0, Math.PI * 2);
-          c.strokeStyle = isDark ? `rgba(190,215,255,${0.5 * (1 - u)})` : `rgba(40,90,115,${0.45 * (1 - u)})`;
-          c.lineWidth = 1.4;
-          c.stroke();
-        }
+      for (const s of schools) if (s.wait <= 0) for (const k of s.fish) drawKoi(c, k, isDark, water.bend);
+      water.draw(c, isDark);
     };
 
     const loop = (now: number) => {
