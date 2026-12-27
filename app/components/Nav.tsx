@@ -3,62 +3,50 @@ import ThemeToggle from "./ThemeToggle";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 
-const activeClassName = "selected navlink";
-const activeStyleCallback = ({ isActive }: { isActive: Boolean }) =>
-  isActive ? activeClassName : "navlink";
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  isActive ? "selected navlink" : "navlink";
 
-// All the links are prefetched on render.
-const NavLinks = () => {
-  return (
-    <>
-      <NavLink to="/" prefetch="render" className={activeStyleCallback}>
-        Home
+const links = [
+  { to: "/", label: "Home", end: true },
+  { to: "/about", label: "About" },
+  { to: "/resources", label: "Free resources" },
+];
+
+const NavLinks = () => (
+  <>
+    {links.map((l) => (
+      <NavLink key={l.to} to={l.to} end={l.end} prefetch="render" className={linkClass}>
+        {l.label}
       </NavLink>
-      <NavLink to="/about" prefetch="render" className={activeStyleCallback}>
-        About
-      </NavLink>
-    </>
-  );
-};
+    ))}
+  </>
+);
 
 const Nav = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  const toggleNavbar = () => {
-    setIsOpen(!isOpen);
-  };
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [location.pathname]);
+  useEffect(() => setIsOpen(false), [location.pathname]);
 
   return (
     <>
-      <nav className="flex flex-[1] items-center justify-end overflow-hidden">
-        <div className="hidden justify-end lg:flex">
+      <nav className="flex items-center justify-end gap-1" aria-label="Main">
+        <div className="hidden items-center md:flex">
           <NavLinks />
         </div>
-        <div className="w-[75px] lg:w-[100px]">
-          <ThemeToggle />
-        </div>
-
-        <div className="flex w-[75px] justify-end lg:hidden">
-          <button onClick={toggleNavbar}>
-            {isOpen ? <X size={25} /> : <Menu size={25} />}
-          </button>
-        </div>
+        <ThemeToggle />
+        <button
+          className="ml-1 rounded-md p-2 md:hidden"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isOpen}
+        >
+          {isOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
       </nav>
-
       {isOpen && (
-        <div key="nav-links" className="mt-4 basis-full lg:hidden">
-          <NavLink to="/" prefetch="render" className={activeStyleCallback}>
-            Home
-          </NavLink>
-
-          <NavLink to="/about" prefetch="render" className={activeStyleCallback}>
-            About
-          </NavLink>
+        <div className="flex basis-full flex-col pt-3 md:hidden">
+          <NavLinks />
         </div>
       )}
     </>

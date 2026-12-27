@@ -28,21 +28,28 @@ import Footer from "~/components/Footer";
 import stylesheet from "~/styles/tailwind.css";
 
 export const links: LinksFunction = () => [
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap",
+  },
   { rel: "stylesheet", href: stylesheet },
   { rel: "icon", type: "image/png", sizes: "196x196", href: "/favicon.png" },
 ];
 
 export const meta: MetaFunction = () => ({
   charset: "utf-8",
-  title: "Raj's Personal Website",
-  "og:title": "Raj's Personal Website",
+  title: "Rajesh Babu",
+  description:
+    "Rajesh Babu, co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents. Free resources for engineers.",
+  "og:title": "Rajesh Babu",
   "og:description":
-    "A Personal Portfolio Rajesh Babu, where you can read his blog-posts and find his social links.",
-  "og:url": "https://rajeshdavibbabu.com",
-  "twitter:card":
-    "https://res.cloudinary.com/dtshavwni/image/upload/v1680013098/home-illustration-small_wdsuej.webp",
-  "og:image":
-    "https://res.cloudinary.com/dtshavwni/image/upload/w_1200,h_630,c_scale/v1680013101/home-illustration_vfanz6.webp",
+    "Co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents.",
+  "og:url": "https://www.rajeshdavidbabu.com",
+  "og:image": "https://www.rajeshdavidbabu.com/og.jpg",
+  "twitter:card": "summary_large_image",
+  "twitter:image": "https://www.rajeshdavidbabu.com/og.jpg",
   viewport: "width=device-width,initial-scale=1",
 });
 
@@ -76,7 +83,7 @@ function App() {
         <Analytics />
         <div className="flex min-h-screen flex-col">
           <Header />
-          <main className="relative mx-auto my-0 box-border flex w-full max-w-7xl flex-[1] flex-grow flex-col py-[1em] px-[2em]">
+          <main className="mx-auto box-border w-full max-w-5xl flex-1 px-6 pb-28">
             <Outlet />
           </main>
           <Footer />

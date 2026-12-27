@@ -1,72 +1,48 @@
-import StaggerParent from "~/components/StaggerParent";
-import StaggerChild from "~/components/StaggerChild";
-import SpringLoad from "~/components/SpringLoad";
-import { useEffect, useState } from "react";
-import { isMobile } from "react-device-detect";
+import type { MetaFunction } from "@remix-run/node";
+import { roles } from "~/data/profile";
+import Timeline from "~/components/Timeline";
+
+export const meta: MetaFunction = () => ({
+  title: "About Rajesh Babu",
+});
 
 export default function About() {
-  const [isImageLoaded, setIsImageLoaded] = useState(false || isMobile);
-  const [imgSrc, setImgSrc] = useState("");
-
-  useEffect(() => {
-    const img = new Image();
-    const imgSrc = "https://res.cloudinary.com/dtshavwni/image/upload/v1744122411/about_page_illustration_qoj30z.png";
-
-    img.src = imgSrc;
-
-    setImgSrc(imgSrc);
-    img.onload = () => {
-      setIsImageLoaded(true);
-    };
-  }, []);
-
   return (
-    <div className="mx-0 my-[2em] flex min-h-[400px] flex-[1] items-center justify-between max-w-md:flex-col-reverse">
-      <StaggerParent className="max-w-md:flex-[0 flex-[1] px-[1em] py-0 max-w-md:pb-[2em] max-w-md:text-center">
-        <h1 className="mb-[0.5em] text-2xl font-bold leading-[1.3] md:text-4xl">
-          About me.
-        </h1>
-        
-        <StaggerChild>
-          <p className="text-lg md:text-xl">
-            I am a software engineer based out of Berlin(Germany).
-          </p>
-        </StaggerChild>
-        <br />
-        <StaggerChild>
-          <p className="text-lg md:text-xl">
-          I am passionate about building scalable and performant web and AI applications.
-          </p>
-        </StaggerChild>
-        <br />
-        <StaggerChild>
-          <p className="text-lg md:text-xl">
-          I am currently working as the Head of Engineering at <a href="https://www.traide.ai/" target="_blank" rel="noopener noreferrer">Traide</a>.
-          </p>
-        </StaggerChild>
-        <br />
-        <StaggerChild>
-          <p className="text-lg md:text-xl">
-            You can reach me on <a href="mailto:rajeshdavid.b@gmail.com" target="_blank" rel="noopener noreferrer">my email</a>.
-          </p>
-        </StaggerChild>
-      </StaggerParent>
-
-      <div className="relative my-0 flex h-[300px] w-[300px] items-center rounded-full border-text-secondary bg-gradient-to-r from-primary via-plants to-text-secondary p-1 text-center dark:border-d-text-secondary dark:to-d-text-secondary lg:h-[550px] lg:w-[550px] max-w-md:mb-[2rem]">
-        <picture className="flex aspect-square h-full w-full items-center rounded-full bg-background dark:bg-d-background ">
-          {isImageLoaded ? (
-            <SpringLoad>
-              <img
-                className="mb-[1em] w-full"
-                alt="Illustration of person reading a book"
-                src={imgSrc}
-              />
-            </SpringLoad>
-          ) : (
-            <></>
-          )}
-        </picture>
+    <div className="pt-6 md:pt-14">
+      <h1 className="serif text-[2.4rem] font-bold leading-tight tracking-tight md:text-5xl">About</h1>
+      <div className="serif mt-8 max-w-[62ch] space-y-5 text-[1.12rem] leading-[1.85]">
+        <p>
+          I started writing software in 2012 in Coimbatore, my home city in India, building web apps for local
+          restaurants. Since then I've worked in Bengaluru, London, Berlin and now Prague, at Accenture, Axel Springer,
+          Oviva and traide AI, moving from engineer to staff engineer to head of engineering.
+        </p>
+        <p>
+          Today I'm the co-founder and CTO of Billbrain. We're two people, and Claude Code agents write most of our code
+          while we decide what gets built and what ships. I make short videos about how that works, the parts that go
+          well and the parts that don't.
+        </p>
+        <p>
+          Outside work I lift, and my faith matters to me.
+        </p>
       </div>
+
+      <h2 className="serif mt-20 text-2xl font-bold tracking-tight md:text-[1.75rem]">Where I've worked</h2>
+      <div className="mt-8">
+        <Timeline roles={roles} />
+      </div>
+
+      <h2 className="serif mt-20 text-2xl font-bold tracking-tight md:text-[1.75rem]">Get in touch</h2>
+      <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed">
+        The quickest way to reach me is a message on{" "}
+        <a href="https://www.linkedin.com/in/rajesh-babu-56270046/" target="_blank" rel="noopener noreferrer" className="text-link">
+          LinkedIn
+        </a>{" "}
+        or{" "}
+        <a href="https://www.instagram.com/rajtriesai/" target="_blank" rel="noopener noreferrer" className="text-link">
+          Instagram
+        </a>
+        .
+      </p>
     </div>
   );
 }

@@ -1,19 +1,20 @@
-export const Footer = () => {
-  return (
-    <footer className="mx-auto my-4 w-full max-w-7xl px-8 py-4 text-center text-[0.8rem] text-text-secondary dark:text-d-text-secondary">
-      <span>
-        &copy; {new Date().getFullYear()} Rajesh Babu. Find me on{" "}
-        <a
-          href="https://www.linkedin.com/in/rajesh-babu-56270046/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Linkedin
-        </a>
-        .
-      </span>
-    </footer>
-  );
-};
+import { socials } from "~/data/profile";
+
+export const Footer = () => (
+  <footer className="border-t border-line dark:border-d-line">
+    <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-text-secondary dark:text-d-text-secondary">
+      <span>&copy; {new Date().getFullYear()} Rajesh Babu, Prague</span>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        {socials.map((s) => (
+          <li key={s.label}>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-text-primary dark:hover:text-d-text-primary">
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </footer>
+);
 
 export default Footer;
