@@ -4,7 +4,7 @@ import { roles, socials } from "~/data/profile";
 import Timeline from "~/components/Timeline";
 
 export const meta: MetaFunction = () => ({
-  title: "Rajesh Babu: co-founder & CTO of Billbrain",
+  title: "Rajesh David Babu: co-founder & CTO of Billbrain",
 });
 
 export default function Index() {

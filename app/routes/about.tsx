@@ -3,7 +3,7 @@ import { roles } from "~/data/profile";
 import Timeline from "~/components/Timeline";
 
 export const meta: MetaFunction = () => ({
-  title: "About Rajesh Babu",
+  title: "About Rajesh David Babu",
 });
 
 export default function About() {

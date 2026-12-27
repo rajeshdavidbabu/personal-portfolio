@@ -3,7 +3,7 @@ import { auditPrompt, openSource } from "~/data/profile";
 import CopyPrompt from "~/components/CopyPrompt";
 
 export const meta: MetaFunction = () => ({
-  title: "Free resources for engineers | Rajesh Babu",
+  title: "Free resources for engineers | Rajesh David Babu",
   description: "My Claude Code setup, the CI audit prompt we use, and open-source starters. Free to copy.",
 });
 

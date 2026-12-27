@@ -40,10 +40,10 @@ export const links: LinksFunction = () => [
 
 export const meta: MetaFunction = () => ({
   charset: "utf-8",
-  title: "Rajesh Babu",
+  title: "Rajesh David Babu",
   description:
-    "Rajesh Babu, co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents. Free resources for engineers.",
-  "og:title": "Rajesh Babu",
+    "Rajesh David Babu, co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents. Free resources for engineers.",
+  "og:title": "Rajesh David Babu",
   "og:description":
     "Co-founder and CTO of Billbrain. 14 years as a software engineer, now building with AI agents.",
   "og:url": "https://www.rajeshdavidbabu.com",
