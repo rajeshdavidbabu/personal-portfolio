@@ -22,8 +22,6 @@ import {
   useTheme,
 } from "~/utils/theme-provider";
 import { getThemeSession } from "./utils/theme.server";
-import Header from "~/components/Header";
-import Footer from "~/components/Footer";
 
 import stylesheet from "~/styles/tailwind.css";
 
@@ -81,13 +79,9 @@ function App() {
       </head>
       <body className="bg-background text-text-primary dark:bg-d-background dark:text-d-text-primary">
         <Analytics />
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main className="mx-auto box-border w-full max-w-5xl flex-1 px-6 pb-28">
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
+        <main className="mx-auto w-full max-w-[640px] px-6 pb-28 pt-14 text-[15px] leading-[1.65] md:pt-24">
+          <Outlet />
+        </main>
         <ScrollRestoration />
         <Scripts />
         <LiveReload />

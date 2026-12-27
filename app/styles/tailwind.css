@@ -86,3 +86,53 @@
 .timeline-line {
   animation: draw-line 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
+
+/* Toy bricks */
+.brick-stage {
+  --b: 52px;
+  height: calc(var(--b) * 5 + 40px);
+  border-bottom: 1px solid var(--line);
+}
+.dark .brick-stage {
+  border-color: var(--dark-line);
+}
+@media (max-width: 639px) {
+  .brick-stage {
+    --b: 44px;
+  }
+}
+.brick {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--b) / 2);
+  width: var(--b);
+  height: var(--b);
+  will-change: transform;
+}
+.brick::before,
+.brick::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--b) * -0.1);
+  width: 28%;
+  height: 16%;
+  border-radius: 3px 3px 0 0;
+  background: var(--stud);
+}
+.brick::before {
+  left: 14%;
+}
+.brick::after {
+  right: 14%;
+}
+.brick-face {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12%;
+  background: var(--body);
+  box-shadow: inset 0 -3px 0 var(--stud), inset 0 0 0 1px rgba(20, 33, 61, 0.08);
+}
