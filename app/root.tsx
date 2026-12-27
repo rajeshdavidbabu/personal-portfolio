@@ -16,7 +16,7 @@ import Footer from "~/components/Footer";
 import Header from "~/components/Header";
 import KoiPond from "~/components/KoiPond";
 import { Theme, ThemeProvider, useTheme } from "~/utils/theme-provider";
-import { getThemeSession } from "~/utils/theme.server";
+import { readTheme } from "~/utils/theme.server";
 import stylesheet from "~/styles/tailwind.css?url";
 import type { Route } from "./+types/root";
 
@@ -32,7 +32,7 @@ export const links: LinksFunction = () => [
 ];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => ({
-  theme: (await getThemeSession(request)).getTheme(),
+  theme: await readTheme(request),
 });
 
 const Document = ({ children }: { children: ReactNode }) => {

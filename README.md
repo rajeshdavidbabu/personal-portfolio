@@ -17,4 +17,4 @@ npm run typecheck
 npm run build
 ```
 
-Set `SESSION_SECRET` in production. It signs the cookie that remembers light or dark.
+It needs no environment variables.
