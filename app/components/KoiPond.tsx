@@ -4,6 +4,7 @@ import { createWater, type Water } from "./water";
 // Koi swimming under the whole page. They travel in groups of 3 to 7 using the boids rules
 // (keep apart, line up, stay together). A group wanders between random points, leaves, and a
 // new one arrives from another edge a few seconds later. Still frame for reduced motion.
+// A click is like food on the water: they dart to it, mill around, then drift apart again.
 
 type Point = { x: number; y: number };
 type Tone = "white" | "red" | "ink" | "gold" | "orange";
@@ -18,6 +19,10 @@ type Koi = Point & {
   phase: number;
   drift: number;
   spine: Point[];
+  notice: number; // ms until it notices the splash
+  eat: number; // ms it still wants to spend at the spot
+  calm: number; // ms of drifting apart left
+  slot: Point; // its own place around the spot, in body lengths
   coat: Coat;
 };
 type School = { fish: Koi[]; target: Point; stops: number; wait: number };
@@ -25,6 +30,8 @@ type School = { fish: Koi[]; target: Point; stops: number; wait: number };
 const JOINTS = 16;
 // Half-width of the body along its length, nose to tail root, as a share of the length.
 const PROFILE = [0.03, 0.068, 0.088, 0.1, 0.107, 0.11, 0.108, 0.102, 0.093, 0.082, 0.07, 0.058, 0.047, 0.037, 0.029, 0.024];
+
+const DRIFT_APART = 6000;
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
@@ -79,6 +86,10 @@ const newKoi = (x: number, y: number, angle: number, length: number): Koi => ({
   phase: rand(0, 6),
   drift: rand(0, 1000),
   coat: pick(coats)(),
+  notice: 0,
+  eat: 0,
+  calm: 0,
+  slot: { x: 0, y: 0 },
   spine: Array.from({ length: JOINTS }, (_, i) => {
     const d = (i / (JOINTS - 1)) * length;
     return { x: x - Math.cos(angle) * d, y: y - Math.sin(angle) * d };
@@ -279,6 +290,7 @@ export const KoiPond = () => {
     let nextRipple = 4000;
     const water = createWater();
     const pointer: Point = { x: -9999, y: -9999 };
+    const food: Point = { x: 0, y: 0 };
 
     const measure = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -335,7 +347,9 @@ export const KoiPond = () => {
       const cx = s.fish.reduce((a, k) => a + k.x, 0) / n;
       const cy = s.fish.reduce((a, k) => a + k.y, 0) / n;
       const leaving = s.stops <= 0;
-      if (!leaving && Math.hypot(s.target.x - cx, s.target.y - cy) < 130) {
+      const excited = s.fish.some((k) => k.eat > 0 || k.calm > 0);
+      const everyone = excited ? schools.flatMap((o) => (o.wait > 0 ? [] : o.fish)) : s.fish;
+      if (!leaving && !excited && Math.hypot(s.target.x - cx, s.target.y - cy) < 130) {
         s.stops--;
         s.target = s.stops > 0 ? inside() : outside();
       }
@@ -346,21 +360,40 @@ export const KoiPond = () => {
 
       for (const k of s.fish) {
         const L = k.length;
+        if (k.notice > 0) k.notice -= ms;
+        const rushing = k.eat > 0 && k.notice <= 0;
+        const fx = food.x + k.slot.x * L - k.x;
+        const fy = food.y + k.slot.y * L - k.y;
+        const fd = Math.hypot(fx, fy) || 1;
+        if (rushing && fd < L * 2) {
+          k.eat -= ms;
+          if (k.eat <= 0) k.calm = DRIFT_APART;
+        } else if (k.calm > 0) k.calm -= ms;
+        // 1 while busy with the food, fading to 0 as it calms down and rejoins its group.
+        const busy = rushing ? 1 : Math.max(0, k.calm / DRIFT_APART);
         const goal = Math.atan2(s.target.y - k.y, s.target.x - k.x);
-        let x = Math.cos(goal) * 0.55;
-        let y = Math.sin(goal) * 0.55;
+        let x = Math.cos(goal) * 0.55 * (1 - busy);
+        let y = Math.sin(goal) * 0.55 * (1 - busy);
+        if (rushing) {
+          x += (fx / fd) * 2.2;
+          y += (fy / fd) * 2.2;
+        } else if (busy > 0) {
+          const away = Math.atan2(k.y - food.y, k.x - food.x);
+          x += Math.cos(away) * busy;
+          y += Math.sin(away) * busy;
+        }
         // Stay together: only pull in a fish that has drifted off.
         const gap = Math.hypot(cx - k.x, cy - k.y);
         if (gap > L * 1.3) {
-          x += ((cx - k.x) / gap) * 0.5;
-          y += ((cy - k.y) / gap) * 0.5;
+          x += ((cx - k.x) / gap) * 0.5 * (1 - busy);
+          y += ((cy - k.y) / gap) * 0.5 * (1 - busy);
         }
-        for (const o of s.fish) {
+        for (const o of everyone) {
           if (o === k) continue;
           const dx = k.x - o.x;
           const dy = k.y - o.y;
           const d = Math.hypot(dx, dy) || 1;
-          if (d < L * 2.2) {
+          if (d < L * 2.2 && busy < 0.5) {
             x += (Math.cos(o.angle) * 0.7) / n;
             y += (Math.sin(o.angle) * 0.7) / n;
           }
@@ -378,15 +411,18 @@ export const KoiPond = () => {
         const px = k.x - pointer.x;
         const py = k.y - pointer.y;
         const pd = Math.hypot(px, py) || 1;
-        const shy = pd < 130 ? 1 - pd / 130 : 0;
+        const shy = pd < 130 ? (1 - pd / 130) * (1 - busy) : 0;
         x += (px / pd) * shy * 2;
         y += (py / pd) * shy * 2;
 
         const turn = turnTo(k.angle, Math.atan2(y, x));
-        k.angle += Math.max(-0.022, Math.min(0.022, turn * 0.035)) * dt;
+        const agile = rushing ? 0.11 : 0.022;
+        k.angle += Math.max(-agile, Math.min(agile, turn * agile * 1.6)) * dt;
         // Koi kick, then glide. Stragglers swim a little faster.
-        const want = (0.72 + 0.28 * Math.sin(k.drift * 1.7)) * k.pace * (1 + shy * 1.2) + (gap > L * 1.6 ? 0.35 : 0);
-        k.speed += (want - k.speed) * 0.03 * dt;
+        // To food it bursts, and brakes on the way in.
+        const cruise = (0.72 + 0.28 * Math.sin(k.drift * 1.7)) * k.pace * (1 + shy * 1.2) + (gap > L * 1.6 && !busy ? 0.35 : 0);
+        const want = rushing ? Math.min(8, 0.7 + (fd / L) * 1.8) * k.pace : cruise;
+        k.speed += (want - k.speed) * (rushing ? 0.1 : 0.03) * dt;
         const pxPerStep = k.speed * (L / 92);
         k.x += Math.cos(k.angle) * pxPerStep * dt;
         k.y += Math.sin(k.angle) * pxPerStep * dt;
@@ -448,6 +484,26 @@ export const KoiPond = () => {
       pointer.x = e.clientX;
       pointer.y = e.clientY;
     };
+    const onClick = (e: MouseEvent) => {
+      // Keyboard "clicks" on links have no position.
+      if (reduce.matches || e.detail === 0) return;
+      food.x = e.clientX;
+      food.y = e.clientY;
+      water.touch(food.x, food.y, 0.7);
+      for (const s of schools) {
+        if (s.wait > 0) Object.assign(s, newSchool(outside()));
+        if (s.stops <= 0) Object.assign(s, { stops: 1, target: inside() });
+        for (const k of s.fish) {
+          // The splash reaches the near ones first.
+          k.notice = rand(40, 260) + Math.hypot(k.x - food.x, k.y - food.y) * 0.35;
+          k.eat = rand(1300, 3200);
+          k.calm = 0;
+          const a = rand(0, Math.PI * 2);
+          const d = rand(0.2, 0.9);
+          k.slot = { x: Math.cos(a) * d, y: Math.sin(a) * d };
+        }
+      }
+    };
     const onLeave = () => (pointer.x = pointer.y = -9999);
     const sized = new ResizeObserver(() => {
       measure();
@@ -457,6 +513,7 @@ export const KoiPond = () => {
     const themed = new MutationObserver(draw);
     themed.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("click", onClick);
     document.documentElement.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", start);
     reduce.addEventListener("change", start);
@@ -466,6 +523,7 @@ export const KoiPond = () => {
       sized.disconnect();
       themed.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", onClick);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", start);
       reduce.removeEventListener("change", start);
