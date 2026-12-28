@@ -28,7 +28,9 @@ export const links: LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap",
   },
   { rel: "stylesheet", href: stylesheet },
-  { rel: "icon", type: "image/png", sizes: "196x196", href: "/favicon.png" },
+  { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon.png" },
+  { rel: "icon", type: "image/svg+xml", sizes: "any", href: "/favicon.svg" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 ];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => ({
