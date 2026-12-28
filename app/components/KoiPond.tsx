@@ -76,6 +76,13 @@ const coats: (() => Coat)[] = [
   () => ({ base: "orange", patches: [] }),
 ];
 
+// A random place around the food, in body lengths.
+const nearFood = (): Point => {
+  const a = rand(0, Math.PI * 2);
+  const d = rand(0.3, 1.2);
+  return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+};
+
 const newKoi = (x: number, y: number, angle: number, length: number): Koi => ({
   x,
   y,
@@ -367,6 +374,8 @@ export const KoiPond = () => {
         const fd = Math.hypot(fx, fy) || 1;
         if (rushing && fd < L * 2) {
           k.eat -= ms;
+          // Reached its place: weave on to another one instead of circling this one.
+          if (fd < L * 0.5) k.slot = nearFood();
           if (k.eat <= 0) k.calm = DRIFT_APART;
         } else if (k.calm > 0) k.calm -= ms;
         // 1 while busy with the food, fading to 0 as it calms down and rejoins its group.
@@ -417,11 +426,13 @@ export const KoiPond = () => {
 
         const turn = turnTo(k.angle, Math.atan2(y, x));
         const agile = rushing ? 0.11 : 0.022;
-        k.angle += Math.max(-agile, Math.min(agile, turn * agile * 1.6)) * dt;
+        // A slow fish cannot turn on the spot: it needs about a third of its length.
+        const limit = Math.min(agile, (k.speed * (L / 92)) / (L * 0.36));
+        k.angle += Math.max(-limit, Math.min(limit, turn * agile * 1.6)) * dt;
         // Koi kick, then glide. Stragglers swim a little faster.
         // To food it bursts, and brakes on the way in.
         const cruise = (0.72 + 0.28 * Math.sin(k.drift * 1.7)) * k.pace * (1 + shy * 1.2) + (gap > L * 1.6 && !busy ? 0.35 : 0);
-        const want = rushing ? Math.min(8, 0.7 + (fd / L) * 1.8) * k.pace : cruise;
+        const want = rushing ? Math.min(8, 1 + (fd / L) * 1.6) * k.pace : cruise;
         k.speed += (want - k.speed) * (rushing ? 0.1 : 0.03) * dt;
         const pxPerStep = k.speed * (L / 92);
         k.x += Math.cos(k.angle) * pxPerStep * dt;
@@ -498,9 +509,7 @@ export const KoiPond = () => {
           k.notice = rand(40, 260) + Math.hypot(k.x - food.x, k.y - food.y) * 0.35;
           k.eat = rand(1300, 3200);
           k.calm = 0;
-          const a = rand(0, Math.PI * 2);
-          const d = rand(0.2, 0.9);
-          k.slot = { x: Math.cos(a) * d, y: Math.sin(a) * d };
+          k.slot = nearFood();
         }
       }
     };
